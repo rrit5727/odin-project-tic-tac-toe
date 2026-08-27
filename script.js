@@ -90,12 +90,32 @@ function cell() {
   return {
     getValue,
     addToken,
+    getBoard: board.getBoard
   }
 }
 
-const game = gameController();
+function ScreenController() {
+  const game = gameController();
+  const playerTurnDiv = document.querySelector("turn");
+  const boardDiv = document.querySelector("board");
+
+  const updateScreen = () =>  {
+    boardDiv.textContent = "";
+
+    const board = game.getBoard();
+
+    board.forEach((cell, index) => {
+      const cellButton = document.createElement("button");
+      cellButton.classList.add("cell");
+      cellButton.dataset.cell = index;
+      
+      cellButton.textContent = cell.getValue();
+      boardDiv.appendChild(cellButton);
+    });
+  };
+
+  const 
 
 
-// function screenController() {
 
-// }
+}
