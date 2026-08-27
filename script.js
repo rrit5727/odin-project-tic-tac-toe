@@ -114,8 +114,18 @@ function ScreenController() {
     });
   };
 
-  const 
+  const clickHandlerBoard = (e) => {
+    const selectedCell = e.target.dataset.cell;
 
+    if(!selectedCell) return;
 
+    game.playRound(selectedCell);
+    updateScreen();
+  };
 
-}
+  boardDiv.addEventListener("click", clickHandlerBoard);
+
+  updateScreen();
+};
+
+ScreenController();
