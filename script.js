@@ -19,7 +19,7 @@ function gameBoard() {
     const boardWithCellValues = board.map(cell => {
       return cell.getValue();
     });
-    console.log(boardWithCellValues);
+    // console.log(boardWithCellValues);
   };
 
   return {
@@ -60,12 +60,52 @@ function gameController(
 
   const printNewRound = () => {
     board.printBoard();
-    console.log(`${getActivePlayer().name}'s turn`)
+    // console.log(`${getActivePlayer().name}'s turn`)
+  }
+
+  let isGameWon = null;
+
+  const checkIfGameIsWon = () => isGameWon;
+
+  const checkWinCondition = (board) => {
+
+    const boardWithCellValues = board.map(cell => {
+      return cell.getValue();
+    });
+
+    let winConditionArrays = [
+      [0,1,2],
+      [3,4,5],
+      [6,7,8],
+      [0,3,6],
+      [1,4,7],
+      [2,5,8],
+      [0,4,8],
+      [2,4,6]
+    ];
+
+    winConditionArrays.forEach(array => {
+      if (boardWithCellValues[array[0]] === boardWithCellValues[array[1]] 
+        && boardWithCellValues[array[0]] === boardWithCellValues[array[2]] 
+        && boardWithCellValues[array[0]] !== 0) {
+          isGameWon = boardWithCellValues[array[0]];
+      };
+    });
+    
+    return isGameWon;
+
   }
 
   const playRound = (position) => {
 
     board.dropToken(position, getActivePlayer().token);
+
+    isGameWon = checkWinCondition(board.getBoard());
+
+
+    if (isGameWon) {
+      return isGameWon;
+    }
 
     switchPlayerTurn();
     
@@ -75,6 +115,8 @@ function gameController(
   return {
     playRound,
     getActivePlayer,
+    getBoard: board.getBoard,
+    checkIfGameIsWon,
   };
 }
 
@@ -90,14 +132,13 @@ function cell() {
   return {
     getValue,
     addToken,
-    getBoard: board.getBoard
   }
 }
 
 function ScreenController() {
   const game = gameController();
-  const playerTurnDiv = document.querySelector("turn");
-  const boardDiv = document.querySelector("board");
+  const playerTurnDiv = document.querySelector(".turn");
+  const boardDiv = document.querySelector(".board");
 
   const updateScreen = () =>  {
     boardDiv.textContent = "";
@@ -112,12 +153,16 @@ function ScreenController() {
       cellButton.textContent = cell.getValue();
       boardDiv.appendChild(cellButton);
     });
+
+    if(game.checkIfGameIsWon()) {
+      playerTurnDiv.textContent = `Player ${game.checkIfGameIsWon()} wins!`
+    }
   };
 
   const clickHandlerBoard = (e) => {
     const selectedCell = e.target.dataset.cell;
 
-    if(!selectedCell) return;
+    if(!selectedCell || game.checkIfGameIsWon()) return;
 
     game.playRound(selectedCell);
     updateScreen();
